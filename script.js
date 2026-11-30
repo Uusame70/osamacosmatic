@@ -39,8 +39,6 @@
         localStorage.setItem('mayar_device_id', deviceId);
     }
 
-    // --- ÇEKİRDEK FONKSİYONLAR (EKSİK OLANLAR EKLENDİ) ---
-
     window.showToast = function(message) {
         let toast = document.getElementById('globalToast');
         if (!toast) {
@@ -59,12 +57,34 @@
         }
     };
 
+    // ============================================
+    // MODAL FONKSİYONLARI (JS İLE TAM ORTALAMA)
+    // ============================================
     window.openModal = function(id) {
         const modal = document.getElementById(id);
         if (modal) {
             modal.classList.add('open');
             modalHistoryStack.push(id);
             document.body.style.overflow = 'hidden';
+
+            // RTL BELASINI JS İLE ÇÖZME
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                content.style.setProperty('position', 'fixed', 'important');
+                content.style.setProperty('top', '50%', 'important');
+                content.style.setProperty('left', '50%', 'important');
+                content.style.setProperty('right', 'auto', 'important');
+                content.style.setProperty('bottom', 'auto', 'important');
+                content.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+                content.style.setProperty('margin', '0', 'important');
+                content.style.setProperty('direction', 'rtl', 'important');
+                content.style.setProperty('width', '90%', 'important');
+                content.style.setProperty('max-width', '500px', 'important');
+                content.style.setProperty('max-height', '90vh', 'important');
+                content.style.setProperty('overflow-y', 'auto', 'important');
+                content.style.setProperty('z-index', '10000', 'important');
+                content.style.setProperty('border-radius', '20px', 'important');
+            }
         }
     };
 
@@ -74,24 +94,38 @@
             modal.classList.remove('open');
             document.body.style.overflow = '';
             modalHistoryStack = modalHistoryStack.filter(m => m !== id);
+
+            // Konumlandırmayı temizle
+            const content = modal.querySelector('.modal-content');
+            if (content) {
+                content.style.removeProperty('position');
+                content.style.removeProperty('top');
+                content.style.removeProperty('left');
+                content.style.removeProperty('right');
+                content.style.removeProperty('bottom');
+                content.style.removeProperty('transform');
+                content.style.removeProperty('margin');
+                content.style.removeProperty('direction');
+                content.style.removeProperty('width');
+                content.style.removeProperty('max-width');
+                content.style.removeProperty('max-height');
+                content.style.removeProperty('overflow-y');
+                content.style.removeProperty('z-index');
+                content.style.removeProperty('border-radius');
+            }
         }
     };
 
     window.closeModalAndPopHistory = function(id) {
         window.closeModal(id);
-        if (modalHistoryStack.length > 0) {
-            modalHistoryStack.pop();
-        }
-        if (modalHistoryStack.length === 0) {
-            document.body.style.overflow = '';
-        }
+        if (modalHistoryStack.length > 0) modalHistoryStack.pop();
+        if (modalHistoryStack.length === 0) document.body.style.overflow = '';
     };
 
     window.closeModalOnBackdrop = function(event, id) {
-        if (event.target.id === id) {
-            window.closeModalAndPopHistory(id);
-        }
+        if (event.target.id === id) window.closeModalAndPopHistory(id);
     };
+    // ============================================
 
     window.handleSearch = function(val) {
         searchQuery = val;
@@ -137,22 +171,13 @@
         const track = document.getElementById('sliderTrack');
         const dots = document.getElementById('sliderDots');
         if (!track || !dots) return;
-        
-        // RTL (Sağdan Sola) için translateX değerini pozitif yapıyoruz
         const isRTL = document.documentElement.dir === 'rtl';
         track.style.transform = `translateX(${currentSlide * (isRTL ? 100 : -100)}%)`;
-
         const dotElements = dots.querySelectorAll('.slider-dot');
-        dotElements.forEach((dot, i) => {
-            dot.classList.toggle('active', i === currentSlide);
-        });
+        dotElements.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
     };
 
-    window.openGroupForm = function(id = null) {
-        // İleride grup ekleme modali eklenirse burayı doldurabilirsin
-        console.log("openGroupForm çağrıldı, id:", id);
-    };
-
+    window.openGroupForm = function(id = null) { console.log("openGroupForm", id); };
     window.deleteGroup = async function(id) {
         if(!confirm("Bu grubu silmek istediğinize emin misiniz?")) return;
         try {
@@ -165,23 +190,16 @@
         } catch(err) { alert('Hata: ' + err.message); }
     };
 
-    // --- URL KOPYALAMA VE AÇMA YARDIMCILARI ---
     window.copyTextToClipboard = function(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text)
-                .then(() => window.showToast('✓ تم نسخ رابط المنتج'))
-                .catch(() => window._fallbackCopy(text));
-        } else {
-            window._fallbackCopy(text);
-        }
+            navigator.clipboard.writeText(text).then(() => window.showToast('✓ تم نسخ رابط المنتج')).catch(() => window._fallbackCopy(text));
+        } else window._fallbackCopy(text);
     };
 
     window._fallbackCopy = function(text) {
         const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
         try { document.execCommand('copy'); window.showToast('✓ تم نسخ رابط المنتج'); }
         catch(e) { alert('فشل النسخ: ' + e); }
         document.body.removeChild(ta);
@@ -272,18 +290,13 @@
     function initSupabase() {
         if (typeof supabase !== 'undefined' && supabase.createClient) {
             _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            
             _supabase.auth.onAuthStateChange((event, session) => {
                 if (session) {
-                    isAdmin = true;
-                    sessionToken = session.access_token;
-                    const adminBar = document.getElementById('adminBar');
-                    if (adminBar) adminBar.style.display = 'flex';
+                    isAdmin = true; sessionToken = session.access_token;
+                    const adminBar = document.getElementById('adminBar'); if (adminBar) adminBar.style.display = 'flex';
                 } else {
-                    isAdmin = false;
-                    sessionToken = null;
-                    const adminBar = document.getElementById('adminBar');
-                    if (adminBar) adminBar.style.display = 'none';
+                    isAdmin = false; sessionToken = null;
+                    const adminBar = document.getElementById('adminBar'); if (adminBar) adminBar.style.display = 'none';
                 }
                 if (typeof window.applyLocalFilter === 'function') window.applyLocalFilter();
             });
@@ -339,11 +352,8 @@
         }
         if (url.includes('/api/b2-image')) {
             const key = url.split('key=')[1];
-            if (key) {
-                return B2_IMAGE_PROXY_URL + '?key=' + key;
-            }
+            if (key) return B2_IMAGE_PROXY_URL + '?key=' + key;
         }
-        if (url.startsWith('http')) return url; 
         return url;
     };
 
@@ -581,33 +591,20 @@
         const track = document.getElementById('sliderTrack'); 
         const dots = document.getElementById('sliderDots');
         const fallback = document.getElementById('heroFallback');
-    
         const images = siteSettings.slider_images || [];
-    
-        if (!images || images.length === 0) { 
-            container.style.display = 'none'; 
-            if (fallback) fallback.style.display = 'flex';
-            return; 
-        }
-    
-        container.style.display = 'block'; 
-        if (fallback) fallback.style.display = 'none';
-        
-        track.innerHTML = ''; 
-        dots.innerHTML = '';
-        
+        if (!images || images.length === 0) { container.style.display = 'none'; if (fallback) fallback.style.display = 'flex'; return; }
+        container.style.display = 'block'; if (fallback) fallback.style.display = 'none';
+        track.innerHTML = ''; dots.innerHTML = '';
         images.forEach((url, i) => {
             const slide = document.createElement('div'); 
             slide.className = 'slider-slide';
             slide.innerHTML = '<img src="' + window.imageUrl(url) + '" alt="Banner ' + (i+1) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\'; document.getElementById(\'sliderContainer\').style.display=\'none\'; if(document.getElementById(\'heroFallback\')) document.getElementById(\'heroFallback\').style.display=\'flex\';">';
             track.appendChild(slide);
-            
             const dot = document.createElement('div'); 
             dot.className = 'slider-dot' + (i === 0 ? ' active' : ''); 
             dot.onclick = () => window.goToSlide(i); 
             dots.appendChild(dot);
         });
-        
         currentSlide = 0; 
         window.updateSlider(); 
         window.startSliderAutoplay();
