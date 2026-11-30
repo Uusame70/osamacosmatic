@@ -116,7 +116,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .btn-info { background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; }
 
 /* ============================================ */
-/* MODAL - TAM ORTALAMA VE RTL DÜZELTME (NÜKLEER ÇÖZÜM) */
+/* MODAL - TAM ORTALAMA VE RTL DÜZELTME */
 /* ============================================ */
 .modal { 
     display: none; 
@@ -126,7 +126,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     backdrop-filter: blur(5px); 
     z-index: 9999; 
     padding: 15px; 
-    direction: ltr !important; /* RTL belasını kır */
+    direction: ltr !important;
     justify-content: center !important; 
     align-items: center !important; 
 }
@@ -147,17 +147,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     box-shadow: 0 20px 50px rgba(0,0,0,0.3); 
     border-top: 4px solid var(--gold); 
     animation: slideUp 0.3s ease; 
-    direction: rtl !important; /* İçerik Arapça kalsın */
+    direction: rtl !important; 
     margin: 0 auto !important; 
     position: relative !important;
 }
 
-/* Modal içindeki yazıların RTL olması */
 .modal-content * {
     direction: rtl;
 }
 
-/* Mobilde de tam ortada açılması için */
 @media (max-width: 768px) {
     .modal { 
         align-items: center !important; 
@@ -169,7 +167,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         width: 95% !important;
     }
 }
-/* ============================================ */
 
 .modal-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
 .modal-content h2 { font-size: 1.4rem; font-weight: 900; color: var(--navy); }
@@ -281,7 +278,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     .cat-btn:hover { transform: none !important; }
 }
 
-/* HERO SLIDER (KIRPILMAYAN GÖRÜNÜM) */
+/* HERO SLIDER */
 .hero {
     position: relative;
     width: 100%;
@@ -302,15 +299,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .slider { width: 100%; height: 100%; aspect-ratio: auto; background: transparent; }
 .slider-track { height: 100%; }
 .slider-slide { height: 100%; width: 100%; display: flex; justify-content: center; align-items: center; }
-
-/* Görseli Kırpmayan Kod */
-.slider-slide img { 
-    width: 100%; 
-    height: 100%; 
-    object-fit: contain; 
-    object-position: center; 
-    background: transparent;
-}
+.slider-slide img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent; }
 
 @media (max-width: 768px) {
     .hero {
