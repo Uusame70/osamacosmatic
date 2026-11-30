@@ -1,14 +1,14 @@
-// Service Worker - Gelişmiş Cache Yönetimi
-const CACHE_NAME = 'mayar-v3'; // Sürümü v3 yaptık, eskiyi silecek
+// Service Worker - Gelişmiş Cache ve Sürüm Yönetimi
+const CACHE_NAME = 'mayar-v4'; // VERSİYONU ARTIRDIK (v3 -> v4)
 const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json'
 ];
 
-// 1. Kurulum: Yeni önbelleği oluştur
+// 1. Kurulum: Yeni önbelleği oluştur ve hemen devreye gir
 self.addEventListener('install', event => {
-  self.skipWaiting(); // Yeni service worker'ın hemen devreye girmesini sağla
+  self.skipWaiting(); // Yeni service worker'ın beklemeden aktif olmasını sağla
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(urlsToCache);
@@ -16,7 +16,7 @@ self.addEventListener('install', event => {
   );
 });
 
-// 2. Aktivasyon: Eski önbellekleri temizle
+// 2. Aktivasyon: Tüm eski önbellekleri acımasızca temizle
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(cacheNames => {
@@ -24,7 +24,7 @@ self.addEventListener('activate', event => {
         cacheNames.map(cacheName => {
           if (cacheName !== CACHE_NAME) {
             console.log('Eski önbellek silindi:', cacheName);
-            return caches.delete(cacheName); // Eski sürümleri (v1, v2 vb.) sil
+            return caches.delete(cacheName);
           }
         })
       );
@@ -32,38 +32,36 @@ self.addEventListener('activate', event => {
   );
 });
 
-// 3. Fetch: İstekleri yakala (API isteklerini önbelleğe alma)
+// 3. Fetch: İstekleri yakala (Network First - Önce Ağa Bak)
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   
   const url = new URL(event.request.url);
   
-  // API ve B2 görsel isteklerini asla önbelleğe alma (hep güncel kalsın)
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/storage-img/')) {
+  // API ve dış istekleri asla önbelleğe alma
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/storage-img/') || url.origin !== location.origin) {
     return;
   }
 
+  // ÖNEMLİ: Network First (Önce internetten çek, internet yoksa cache'ten ver)
   event.respondWith(
-    caches.match(event.request).then(response => {
-      // Eğer önbellekte varsa onu döndür
-      if (response) {
-        return response;
-      }
-      
-      // Yoksa ağdan çek
-      return fetch(event.request).then(fetchRes => {
-        // Sadece başarılı yanıtları önbelleğe al
-        if (fetchRes.status === 200 && url.origin === location.origin) {
+    fetch(event.request)
+      .then(fetchRes => {
+        // İnternetten başarılı gelirse cache'i güncelle
+        if (fetchRes.status === 200) {
           const clone = fetchRes.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return fetchRes;
-      }).catch(() => {
-        // İnternet yoksa ve sayfa isteniyorsa index.html göster
-        if (event.request.mode === 'navigate') {
-          return caches.match('/index.html');
-        }
-      });
-    })
+      })
+      .catch(() => {
+        // İnternet yoksa cache'ten dön
+        return caches.match(event.request).then(response => {
+          if (response) return response;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/index.html');
+          }
+        });
+      })
   );
 });
