@@ -58,7 +58,7 @@
     };
 
     // ============================================
-    // MODAL FONKSİYONLARI (JS İLE TAM ORTALAMA)
+    // MOBİL RTL KAYMASINI BİTİREN KESİN JS ÇÖZÜMÜ
     // ============================================
     window.openModal = function(id) {
         const modal = document.getElementById(id);
@@ -67,15 +67,18 @@
             modalHistoryStack.push(id);
             document.body.style.overflow = 'hidden';
 
-            // RTL BELASINI JS İLE ÇÖZME
             const content = modal.querySelector('.modal-content');
             if (content) {
+                // Ekran genişliğini alıp matematiği ona göre yapıyoruz
+                const screenWidth = window.innerWidth;
+                const calculatedLeft = (screenWidth - Math.min(screenWidth * 0.9, 500)) / 2;
+
                 content.style.setProperty('position', 'fixed', 'important');
                 content.style.setProperty('top', '50%', 'important');
-                content.style.setProperty('left', '50%', 'important');
+                content.style.setProperty('left', calculatedLeft + 'px', 'important'); 
                 content.style.setProperty('right', 'auto', 'important');
                 content.style.setProperty('bottom', 'auto', 'important');
-                content.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+                content.style.setProperty('transform', 'translateY(-50%)', 'important'); // Dikey ortalama
                 content.style.setProperty('margin', '0', 'important');
                 content.style.setProperty('direction', 'rtl', 'important');
                 content.style.setProperty('width', '90%', 'important');
@@ -95,7 +98,6 @@
             document.body.style.overflow = '';
             modalHistoryStack = modalHistoryStack.filter(m => m !== id);
 
-            // Konumlandırmayı temizle
             const content = modal.querySelector('.modal-content');
             if (content) {
                 content.style.removeProperty('position');
@@ -178,6 +180,7 @@
     };
 
     window.openGroupForm = function(id = null) { console.log("openGroupForm", id); };
+
     window.deleteGroup = async function(id) {
         if(!confirm("Bu grubu silmek istediğinize emin misiniz?")) return;
         try {
