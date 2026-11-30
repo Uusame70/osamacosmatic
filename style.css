@@ -182,7 +182,44 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .btn-add { background: #25d366; color: #fff; border: none; padding: 16px 24px; border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; flex: 1; display: flex; justify-content: center;}
 .btn-add:disabled { background: #ccc; cursor: not-allowed; }
 
-#mainCartBar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; padding: 14px 18px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: var(--navy); display: flex; align-items: center; justify-content: space-between; }
+/* ============================================ */
+/* ALT SEPET BARI (RTL KAYMASINI BİTİREN KOD) */
+/* ============================================ */
+#mainCartBar { 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    right: 0; 
+    width: 100%;
+    z-index: 90; 
+    padding: 14px 18px; 
+    padding-bottom: calc(14px + env(safe-area-inset-bottom)); 
+    background: var(--navy); 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    direction: ltr !important; 
+    box-sizing: border-box !important; 
+}
+
+#mainCartBar > div {
+    direction: rtl !important;
+}
+
+@media (min-width: 768px) {
+    #mainCartBar { 
+        bottom: 25px; 
+        left: 50%; 
+        right: auto; 
+        transform: translateX(-50%); 
+        width: auto;
+        max-width: 650px; 
+        border-radius: 50px; 
+        box-shadow: 0 10px 40px rgba(26,41,66,0.4); 
+        padding: 10px 25px; 
+        border: 1px solid rgba(255,255,255,0.1); 
+    }
+}
 
 .admin-bar { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: var(--gold); padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow-md); }
 .admin-bar strong { display: flex; align-items: center; gap: 6px; font-size: 1.1rem; }
@@ -258,9 +295,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     .cat-btn { padding: 10px 24px; font-size: 0.95rem; }
     .products-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
     .product-card img { height: 280px; }
-    #mainCartBar { position: fixed; bottom: 25px; left: 50%; right: auto; transform: translateX(-50%); width: 100%; max-width: 650px; border-radius: 50px; box-shadow: 0 10px 40px rgba(26,41,66,0.4); padding: 10px 25px; border: 1px solid rgba(255,255,255,0.1); }
-    #mainCartBar button { padding: 12px 30px; font-size: 1.05rem; border-radius: 30px; }
-    #mainCartBar .total-price { font-size: 1.4rem; }
     #whatsappFloat { bottom: 25px; right: 30px; width: 60px; height: 60px; z-index: 90; }
     #scrollTopBtn { bottom: 100px; right: 37px; }
     .toast { bottom: 100px; }
