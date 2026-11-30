@@ -182,6 +182,45 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .btn-add { background: #25d366; color: #fff; border: none; padding: 16px 24px; border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; flex: 1; display: flex; justify-content: center;}
 .btn-add:disabled { background: #ccc; cursor: not-allowed; }
 
+/* ============================================ */
+/* ALT SEPET BARI (RTL KAYMASINI BİTİREN KOD) */
+/* ============================================ */
+#mainCartBar { 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    right: 0; 
+    width: 100%;
+    z-index: 90; 
+    padding: 14px 18px; 
+    padding-bottom: calc(14px + env(safe-area-inset-bottom)); 
+    background: var(--navy); 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    direction: ltr !important; 
+    box-sizing: border-box !important; 
+}
+
+#mainCartBar > div {
+    direction: rtl !important;
+}
+
+@media (min-width: 768px) {
+    #mainCartBar { 
+        bottom: 25px; 
+        left: 50%; 
+        right: auto; 
+        transform: translateX(-50%); 
+        width: auto;
+        max-width: 650px; 
+        border-radius: 50px; 
+        box-shadow: 0 10px 40px rgba(26,41,66,0.4); 
+        padding: 10px 25px; 
+        border: 1px solid rgba(255,255,255,0.1); 
+    }
+}
+
 .admin-bar { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: var(--gold); padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow-md); }
 .admin-bar strong { display: flex; align-items: center; gap: 6px; font-size: 1.1rem; }
 
@@ -344,70 +383,208 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 }
 
 
-/* =====================================================
-   MAYAR KOZMETIK - RESPONSIVE FIXED CART BAR
-   Mobile: align with product container (15px side spacing)
-   Desktop: preserve full-width bar
-   ===================================================== */
-#mainCartBar {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    transform: none !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    direction: ltr !important;
-    padding: 12px 15px !important;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
-    background: var(--navy) !important;
-    z-index: 9999 !important;
+/* ============================================ */
+/* LACİVERT SEPET BARI - KESİN ÇÖZÜM */
+/* ============================================ */
+#mainCartBar { 
+    position: fixed !important; 
+    bottom: 0 !important; 
+    left: 0 !important; 
+    right: 0 !important; 
+    width: 100% !important; 
+    max-width: 100% !important; 
+    
+    /* RTL yönünü kır ki sola veya sağa yapışmasın */
+    direction: ltr !important; 
+    
+    display: flex !important; 
+    justify-content: space-between !important; 
+    align-items: center !important; 
+    box-sizing: border-box !important; 
+    margin: 0 !important; 
+    padding: 14px 18px !important; 
+    padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important; 
+    background: var(--navy) !important; 
+    z-index: 999 !important; 
 }
 
+/* İçindeki yazı (Toplam: 0 ₺) Arapça kalsın */
 #mainCartBar > div {
     direction: rtl !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    min-width: 0 !important;
-    color: #fff !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
 }
 
+/* Butonu sağa yasla */
 #mainCartBar > button {
     margin: 0 !important;
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
 }
 
-/* Bilgisayar görünümünü değiştirme: mevcut tam genişlik davranışı korunur */
 
-/* Küçük ekranlarda sepet barı ürün kartlarıyla aynı yan hizaya gelir */
-@media (max-width: 600px) {
-    #mainCartBar {
-        left: 15px !important;
-        right: 15px !important;
-        width: auto !important;
-        padding: 12px 10px !important;
-        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
-        gap: 8px !important;
-        border-radius: 12px 12px 0 0 !important;
+/* ======================================================
+   MAYAR KOZMETIK - RESPONSIVE LAYOUT FIX
+   İçerik küçük ekranlarda kırpılmak yerine yeniden akar.
+   ====================================================== */
+html, body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Grid ve flex çocuklarının ekranı zorlayıp taşmasını önle */
+.container,
+.products-grid,
+.product-card,
+.product-info,
+header,
+.header-top,
+.header-btns,
+.search-box,
+.hero,
+.slider-container,
+.slider,
+.slider-track,
+.slider-slide,
+#mainCartBar,
+#mainCartBar > div,
+#mainCartBar > button {
+    min-width: 0;
+}
+
+img, video, iframe, svg {
+    max-width: 100%;
+}
+
+@media (max-width: 767px) {
+    html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
     }
 
-    #mainCartBar > button {
-        padding: 10px 12px !important;
-        font-size: 0.9rem !important;
+    body {
+        overflow-x: clip;
+    }
+
+    /* Ana bölümler telefonun kullanılabilir genişliğine uyum sağlar */
+    header,
+    .hero,
+    .container,
+    #categoriesBar {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .container {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .header-top,
+    .header-btns,
+    .search-box {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .products-grid {
+        width: 100%;
+        max-width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
+    }
+
+    .product-card,
+    .product-info {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .product-title {
+        overflow-wrap: anywhere;
+    }
+
+    /* Bar her zaman viewport'un tamamına göre yerleşir */
+    #mainCartBar {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        transform: none !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 8px !important;
     }
 
     #mainCartBar > div {
-        font-size: 0.85rem !important;
-        gap: 5px !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    #mainCartBar > button {
+        flex: 0 1 auto;
+        max-width: 55%;
+        white-space: nowrap;
+    }
+
+    /* Kategori çubuğu kendi içinde yatay kayar; sayfayı genişletmez */
+    .categories-bar {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .admin-bar,
+    .admin-tab-bar,
+    .admin-item {
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .container {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    .products-grid {
+        gap: 8px;
+    }
+
+    #mainCartBar {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    #mainCartBar > button {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        font-size: 0.82rem !important;
     }
 }
