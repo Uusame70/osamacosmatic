@@ -206,20 +206,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     direction: rtl !important;
 }
 
-@media (min-width: 768px) {
-    #mainCartBar { 
-        bottom: 25px; 
-        left: 50%; 
-        right: auto; 
-        transform: translateX(-50%); 
-        width: auto;
-        max-width: 650px; 
-        border-radius: 50px; 
-        box-shadow: 0 10px 40px rgba(26,41,66,0.4); 
-        padding: 10px 25px; 
-        border: 1px solid rgba(255,255,255,0.1); 
-    }
-}
+/* Masaüstünde sepet barını ortada küçük kutu yapma; tam genişlikte bırak. */
 
 .admin-bar { background: linear-gradient(135deg, var(--navy), var(--navy-light)); color: var(--gold); padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow-md); }
 .admin-bar strong { display: flex; align-items: center; gap: 6px; font-size: 1.1rem; }
@@ -380,4 +367,45 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 }
 @media (max-width: 600px) {
     .product-link { font-size: 0.6rem; padding: 3px 5px; }
+}
+
+
+/* ============================================ */
+/* LACİVERT SEPET BARI - KESİN ÇÖZÜM */
+/* ============================================ */
+#mainCartBar { 
+    position: fixed !important; 
+    bottom: 0 !important; 
+    left: 0 !important; 
+    right: 0 !important; 
+    width: 100% !important; 
+    max-width: 100% !important;
+    transform: none !important;
+    
+    /* RTL yönünü kır ki sola veya sağa yapışmasın */
+    direction: ltr !important; 
+    
+    display: flex !important; 
+    justify-content: space-between !important; 
+    align-items: center !important; 
+    box-sizing: border-box !important; 
+    margin: 0 !important; 
+    padding: 14px 18px !important; 
+    padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important; 
+    background: var(--navy) !important; 
+    z-index: 999 !important; 
+}
+
+/* İçindeki yazı (Toplam: 0 ₺) Arapça kalsın */
+#mainCartBar > div {
+    direction: rtl !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+}
+
+/* Butonu sağa yasla */
+#mainCartBar > button {
+    margin: 0 !important;
 }
