@@ -238,14 +238,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .hero {
     position: relative;
     width: 100%;
-    height: auto;
+    /* Yükseklik ayarını resme göre esnettik */
+    height: 45vh; 
     min-height: 300px;
-    max-height: 800px;
+    max-height: 550px; 
     border-radius: 0 0 30px 30px;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
     margin-bottom: 20px;
     background: var(--navy);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .slider-container { 
@@ -282,17 +286,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     height: 100%; 
     object-fit: contain;
     object-position: center; 
-    background: var(--navy);
 }
 
+/* MOBİL İÇİN */
 @media (max-width: 768px) {
     .hero {
-        height: 35vh;
+        height: 30vh;
         min-height: 200px;
         border-radius: 0 0 20px 20px;
     }
 }
-
 /* ============ ÜRÜN URL LİNKİ ============ */
 .product-link {
     display: flex;
