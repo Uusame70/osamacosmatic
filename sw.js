@@ -1,5 +1,5 @@
 // Service Worker - Gelişmiş Cache ve Sürüm Yönetimi
-const CACHE_NAME = 'mayar-v4'; // VERSİYONU ARTIRDIK (v3 -> v4)
+const CACHE_NAME = 'mayar-v5'; // VERSİYONU ARTIRDIK (v3 -> v4)
 const urlsToCache = [
   '/',
   '/index.html',
