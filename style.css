@@ -588,3 +588,136 @@ img, video, iframe, svg {
         font-size: 0.82rem !important;
     }
 }
+
+
+/* =========================================================
+   MAYAR KOZMETIK - SON MOBIL GENISLIK / HIZALAMA DUZELTMESI
+   Tum ana bolumleri ayni viewport genisligine baglar.
+   ========================================================= */
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: clip;
+}
+
+/* Medya ve grid ogeleri kendi icerikleri yuzunden sayfayi genisletmesin */
+img, svg, video, iframe {
+    max-width: 100%;
+}
+
+.container,
+#productsGrid,
+#perfumesList,
+#categoriesBar,
+header,
+.shipping-bar,
+.hero {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 767px) {
+    /* Ana sayfanin tum bolumleri ayni ekran genisligini kullansin */
+    html,
+    body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: clip !important;
+    }
+
+    .shipping-bar,
+    .hero,
+    header,
+    #categoriesBar,
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Urun alani: sag ve sol kenardan esit ic bosluk */
+    .container {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    #productsGrid.products-grid {
+        display: grid !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        direction: rtl !important;
+    }
+
+    #productsGrid > *,
+    .product-card,
+    .product-info {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .product-card img {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto;
+        object-fit: contain;
+    }
+
+    /* Alt sepet cubugu da ayni ekranin tam genisligini kullansin */
+    #mainCartBar {
+        position: fixed !important;
+        inset-inline: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Kategoriler kendi satirinda kayar; tum sayfayi yana itmez */
+    #categoriesBar,
+    .categories-bar {
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+    }
+
+    .header-top,
+    .header-btns,
+    .search-box {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .container {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    #productsGrid.products-grid {
+        gap: 8px !important;
+    }
+}
