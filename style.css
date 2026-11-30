@@ -363,3 +363,49 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 @media (max-width: 600px) {
     .product-link { font-size: 0.6rem; padding: 3px 5px; }
 }
+
+
+/* ============================================ */
+/* KESİN VE MUTLAK ÇÖZÜM: MODALI EKRANA ÇİVİLE */
+/* ============================================ */
+.modal.open {
+    display: flex !important;
+    justify-content: center !important; /* Yatay ortalama */
+    align-items: center !important;     /* Dikey ortalama */
+    flex-direction: row !important;
+}
+
+.modal-content {
+    /* Tarayıcının RTL'de sağa kaydırma huyunu sıfırlıyoruz */
+    margin: 0 auto !important; 
+    position: relative !important;
+    
+    /* Eğer tarayıcı inat ederse diye kesin merkez noktası */
+    right: 50% !important;
+    left: auto !important;
+    transform: translateX(50%) !important;
+    
+    width: 90% !important;
+    max-width: 500px !important;
+}
+
+/* Mobilde alta yaslamak yerine yine tam ortada tutalım ki kayma bitsin */
+@media (max-width: 768px) {
+    .modal.open {
+        align-items: center !important; /* Altta değil, tam ortada açılsın */
+        padding: 20px !important;
+    }
+    
+    .modal-content {
+        border-radius: var(--radius-lg) !important; /* Her tarafı yuvarlak olsun */
+        max-height: 85vh;
+        
+        /* Mobilde de tam merkez */
+        right: 50% !important;
+        transform: translateX(50%) !important;
+        margin: 0 auto !important;
+    }
+}
+
+
+
