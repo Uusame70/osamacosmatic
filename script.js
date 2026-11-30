@@ -49,6 +49,48 @@
         clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('show'), 2200);
     };
 
+    // ============ YENİ: PANO KOPYALAMA + URL AÇMA ============
+    window.copyTextToClipboard = function(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => window.showToast('✓ تم نسخ رابط المنتج'))
+                .catch(() => window._fallbackCopy(text));
+        } else {
+            window._fallbackCopy(text);
+        }
+    };
+
+    window._fallbackCopy = function(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); window.showToast('✓ تم نسخ رابط المنتج'); }
+        catch(e) { alert('فشل النسخ: ' + e); }
+        document.body.removeChild(ta);
+    };
+
+    window.openProductFromUrl = function() {
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get('product');
+        if (!productId) return;
+        const tryOpen = () => {
+            const isPerfume = currentPerfumes.some(p => String(p.id) === String(productId));
+            const isProduct = currentProducts.some(p => String(p.id) === String(productId));
+            if (isPerfume) { window.openPerfumeDetail(productId); return true; }
+            if (isProduct) { window.openProductDetail(productId); return true; }
+            return false;
+        };
+        if (tryOpen()) return;
+        let attempts = 0;
+        const interval = setInterval(() => {
+            attempts++;
+            if (tryOpen() || attempts > 20) clearInterval(interval);
+        }, 300);
+    };
+    // ========================================================
+
     function normalizeArabic(str) {
         if (!str) return '';
         return String(str).toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -116,7 +158,6 @@
         if (typeof supabase !== 'undefined' && supabase.createClient) {
             _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             
-            // OTURUM DURUMUNU DİNLE (Admin panelinden atmasını engeller)
             _supabase.auth.onAuthStateChange((event, session) => {
                 if (session) {
                     isAdmin = true;
@@ -252,16 +293,24 @@
                 grid.style.display = 'none'; list.style.display = 'flex'; list.style.flexDirection = 'column'; list.style.gap = '12px'; list.style.marginTop = '0';
                 const groupId = parseInt(selectedCategory.replace('perfume_group_', ''));
                 filteredPerfumes = activePerfumes.filter(p => p.gender_id === groupId).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
-                list.innerHTML = filteredPerfumes.map(p => `
+                list.innerHTML = filteredPerfumes.map(p => {
+                    const pUrl = window.location.origin + '/?product=' + p.id;
+                    return `
                     <div class="perfume-row" style="display:flex; justify-content:space-between; align-items:center;">
-                        <div class="info" onclick="window.openPerfumeDetail('${p.id}')" style="flex:1; cursor:pointer;"><div class="name">${p.name}</div></div>
+                        <div class="info" onclick="window.openPerfumeDetail('${p.id}')" style="flex:1; cursor:pointer;">
+                            <div class="name">${p.name}</div>
+                            <div class="product-link" onclick="event.stopPropagation(); window.copyTextToClipboard('${pUrl}')" title="اضغط لنسخ الرابط">
+                                <svg class="icon" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                <span>${pUrl.replace(/^https?:\/\//, '')}</span>
+                            </div>
+                        </div>
                         <div style="display:flex; gap:6px; align-items:center;">
                             <button onclick="window.copyProductLink('${p.id}')" style="background:#f39c12; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
                             <button onclick="window.sendProductMessage('${p.id}')" style="background:#25d366; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
                             <button onclick="window.openPerfumeDetail('${p.id}')" style="background:var(--navy); color:var(--gold); padding:8px 16px; border-radius:8px; font-weight:800; min-height:38px;">عرض</button>
                         </div>
                     </div>
-                `).join(''); return;
+                `}).join(''); return;
             }
             grid.style.display = 'grid'; list.style.display = 'none';
             filteredCosmetics = activeCosmetics;
@@ -276,6 +325,7 @@
             filteredCosmetics.sort((a, b) => (a.name_ar || a.name || '').localeCompare(b.name_ar || b.name || '', 'ar'));
             grid.innerHTML = filteredCosmetics.map(p => {
                 const imgSrc = window.imageUrl(p.img); const productName = p.name_ar || p.name || 'بدون اسم';
+                const productUrl = window.location.origin + '/?product=' + p.id;
                 let actionsHtml = '';
                 if (isAdmin) {
                     actionsHtml = `<div class="admin-actions" style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
@@ -293,24 +343,41 @@
                 }
                 const hasDiscount = p.original_price && p.original_price > p.price;
                 const discountPercent = hasDiscount ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
-                return `<div class="product-card">${hasDiscount ? `<div class="discount-badge">-%${discountPercent}</div>` : ''}<img src="${imgSrc}" onclick="window.openProductDetail('${p.id}')" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22><rect width=%22300%22 height=%22200%22 fill=%22%23f8fafc%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23D4AF37%22 font-family=%22sans-serif%22 font-size=%2216%22 font-weight=%22bold%22 text-anchor=%22middle%22 dy=%22.3em%22>لا صورة</text></svg>'"><div class="product-info"><div><div class="product-title" onclick="window.openProductDetail('${p.id}')">${productName}</div><div class="product-price-row"><span class="product-price">${p.price} ₺</span>${hasDiscount ? `<span class="product-price-old">${p.original_price} ₺</span>` : ''}</div></div>${actionsHtml}</div></div>`}).join('');
+                return `<div class="product-card">${hasDiscount ? `<div class="discount-badge">-%${discountPercent}</div>` : ''}<img src="${imgSrc}" onclick="window.openProductDetail('${p.id}')" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22><rect width=%22300%22 height=%22200%22 fill=%22%23f8fafc%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23D4AF37%22 font-family=%22sans-serif%22 font-size=%2216%22 font-weight=%22bold%22 text-anchor=%22middle%22 dy=%22.3em%22>لا صورة</text></svg>'"><div class="product-info"><div><div class="product-title" onclick="window.openProductDetail('${p.id}')">${productName}</div><div class="product-price-row"><span class="product-price">${p.price} ₺</span>${hasDiscount ? `<span class="product-price-old">${p.original_price} ₺</span>` : ''}</div><div class="product-link" onclick="event.stopPropagation(); window.copyTextToClipboard('${productUrl}')" title="اضغط لنسخ الرابط"><svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>${productUrl.replace(/^https?:\/\//, '')}</span></div></div>${actionsHtml}</div></div>`}).join('');
         }
 
         if (filteredPerfumes.length > 0 && (searchQuery || !selectedCategory.startsWith('perfume_group_'))) {
             list.style.display = 'flex'; filteredPerfumes.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
             let headerHtml = showPerfumeHeader ? `<h3 style="text-align:center; color:var(--navy); margin-bottom: 10px; font-weight: 900; font-size: 1.5rem;">قسم العطور</h3>` : '';
             list.innerHTML = headerHtml + filteredPerfumes.map(p => {
+                const pUrl = window.location.origin + '/?product=' + p.id;
                 let adminActions = '';
                 if (isAdmin) {
                     adminActions = `<button onclick="window.togglePerfumeActive('${p.id}')" style="background:${p.active !== false ? '#f39c12' : '#27ae60'}; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     <button onclick="window.openPerfumeForm('${p.id}')" style="background:#f1c40f; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
                     <button onclick="window.deletePerfume('${p.id}')" style="background:#e74c3c; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>`;
                 }
-                return `<div class="perfume-row" style="display:flex; justify-content:space-between; align-items:center;"><div class="info" onclick="window.openPerfumeDetail('${p.id}')" style="flex:1; cursor:pointer;"><div class="name">${p.name}</div></div><div style="display:flex; gap:6px; align-items:center;"><button onclick="window.copyProductLink('${p.id}')" style="background:#f39c12; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button onclick="window.sendProductMessage('${p.id}')" style="background:#25d366; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>${adminActions}<button onclick="window.openPerfumeDetail('${p.id}')" style="background:var(--navy); color:var(--gold); padding:8px 16px; border-radius:8px; font-weight:800; min-height:38px;">عرض</button></div></div>`}).join('');
+                return `<div class="perfume-row" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="info" onclick="window.openPerfumeDetail('${p.id}')" style="flex:1; cursor:pointer;">
+                        <div class="name">${p.name}</div>
+                        <div class="product-link" onclick="event.stopPropagation(); window.copyTextToClipboard('${pUrl}')" title="اضغط لنسخ الرابط">
+                            <svg class="icon" viewBox="0 0 24 24" style="width:11px;height:11px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            <span>${pUrl.replace(/^https?:\/\//, '')}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <button onclick="window.copyProductLink('${p.id}')" style="background:#f39c12; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+                        <button onclick="window.sendProductMessage('${p.id}')" style="background:#25d366; color:#fff; padding:8px; border-radius:8px; min-height:38px; min-width:38px;"><svg class="icon" viewBox="0 0 24 24" style="margin:0;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>${adminActions}
+                        <button onclick="window.openPerfumeDetail('${p.id}')" style="background:var(--navy); color:var(--gold); padding:8px 16px; border-radius:8px; font-weight:800; min-height:38px;">عرض</button>
+                    </div>
+                </div>`}).join('');
         } else { if (searchQuery || !selectedCategory.startsWith('perfume_group_')) list.style.display = 'none'; }
     };
 
-    window.copyProductLink = function(id) { let url = window.location.origin + '/?product=' + id; navigator.clipboard.writeText(url).then(() => { window.showToast('✓ تم نسخ رابط المنتج'); }).catch(err => { alert('فشل نسخ الرابط: ' + err); }); };
+    window.copyProductLink = function(id) { 
+        const url = window.location.origin + '/?product=' + id;
+        window.copyTextToClipboard(url);
+    };
     window.sendProductMessage = function(id) { let item = currentProducts.find(x => String(x.id) === String(id)) || currentPerfumes.find(x => String(x.id) === String(id)); if (!item) return; let name = item.name_ar || item.name; let url = window.location.origin + '/?product=' + id; let msg = `مرحباً، أريد الاستفسار عن هذا المنتج:\n*${name}*\nالرابط: ${url}`; window.open('https://wa.me/' + siteSettings.whatsapp_number.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(msg), '_blank'); };
 
     window.togglePerfumeActive = async function(id) { if (!confirm('تغيير حالة ظهور العطر؟')) return; const perfume = currentPerfumes.find(p => String(p.id) === String(id)); if (!perfume) return; const newState = perfume.active !== false ? false : true; try { const { error } = await _supabase.from('perfumes').update({ active: newState }).eq('id', id); if (error) throw error; perfume.active = newState; window.applyLocalFilter(); if (document.getElementById('adminModal').classList.contains('open')) window.switchAdminTab('perfumes'); window.showToast('تم تحديث حالة العطر'); } catch (err) { alert('Hata: ' + err.message); } };
@@ -397,42 +464,39 @@
         const container = document.getElementById('sliderContainer'); 
         const track = document.getElementById('sliderTrack'); 
         const dots = document.getElementById('sliderDots');
-        const fallback = document.getElementById('heroFallback'); // Mavi yedek alan
+        const fallback = document.getElementById('heroFallback');
     
         const images = siteSettings.slider_images || [];
     
-        // Eğer resim yoksa mavi alanı göster, slider'ı gizle
         if (!images || images.length === 0) { 
             container.style.display = 'none'; 
             if (fallback) fallback.style.display = 'flex';
             return; 
-    }
+        }
     
-    // Resim varsa slider'ı göster, mavi alanı gizle
-    container.style.display = 'block'; 
-    if (fallback) fallback.style.display = 'none';
-    
-    track.innerHTML = ''; 
-    dots.innerHTML = '';
-    
-    images.forEach((url, i) => {
-        const slide = document.createElement('div'); 
-        slide.className = 'slider-slide';
-        slide.innerHTML = '<img src="' + window.imageUrl(url) + '" alt="Banner ' + (i+1) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\'; document.getElementById(\'sliderContainer\').style.display=\'none\'; if(document.getElementById(\'heroFallback\')) document.getElementById(\'heroFallback\').style.display=\'flex\';">';
-        track.appendChild(slide);
+        container.style.display = 'block'; 
+        if (fallback) fallback.style.display = 'none';
         
-        const dot = document.createElement('div'); 
-        dot.className = 'slider-dot' + (i === 0 ? ' active' : ''); 
-        dot.onclick = () => window.goToSlide(i); 
-        dots.appendChild(dot);
-    });
-    
-    currentSlide = 0; 
-    window.updateSlider(); 
-    window.startSliderAutoplay();
-};
+        track.innerHTML = ''; 
+        dots.innerHTML = '';
+        
+        images.forEach((url, i) => {
+            const slide = document.createElement('div'); 
+            slide.className = 'slider-slide';
+            slide.innerHTML = '<img src="' + window.imageUrl(url) + '" alt="Banner ' + (i+1) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\'; document.getElementById(\'sliderContainer\').style.display=\'none\'; if(document.getElementById(\'heroFallback\')) document.getElementById(\'heroFallback\').style.display=\'flex\';">';
+            track.appendChild(slide);
+            
+            const dot = document.createElement('div'); 
+            dot.className = 'slider-dot' + (i === 0 ? ' active' : ''); 
+            dot.onclick = () => window.goToSlide(i); 
+            dots.appendChild(dot);
+        });
+        
+        currentSlide = 0; 
+        window.updateSlider(); 
+        window.startSliderAutoplay();
+    };
 
-    // --- ADMIN İŞLEMLERİ ---
     window.switchAdminTab = function(tab, btn) {
         document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
         const c = document.getElementById('adminContent');
@@ -519,7 +583,7 @@
             const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
             const dayOfWeek = now.getDay(); const diffToMonday = (dayOfWeek === 0 ? 7 : dayOfWeek) - 1;
             const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday).getTime();
-            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+            const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
             let totalVisits = 0, totalProductViews = 0, productViews = {};
             let dailyDevices = new Set(), weeklyDevices = new Set(), monthlyDevices = new Set(), totalUniqueDevices = new Set();
             let deviceStats = { Mobile: 0, Desktop: 0, Tablet: 0 };
@@ -588,7 +652,6 @@
         } catch (err) { alert('Hata: ' + err.message); }
     };
 
-    // --- FİYAT LİSTELERİ (TOPU FİYAT) ---
     window.renderPriceTagsTab = function() {
         const c = document.getElementById('adminContent'); const lists = siteSettings.pricing_lists || [];
         c.innerHTML = `
@@ -862,7 +925,6 @@
         URL.revokeObjectURL(url);
     };
 
-    // --- PARFÜM EKLEME / DÜZENLEME VE FİYAT FONKSİYONLARI ---
     window.previewPerfumeImage = function(input) {
         const preview = document.getElementById('perfume-form-image-preview');
         if (input.files && input.files[0]) {
@@ -1033,7 +1095,6 @@
         }
     };
 
-    // --- DİĞER EKSİK FONKSİYONLAR (ÜRÜN, ŞİŞE, AYARLAR) ---
     window.previewProductImage = function(input) {
         const preview = document.getElementById('pf-image-preview');
         if (input.files && input.files[0]) {
@@ -1251,7 +1312,6 @@
         } catch (err) { alert('Hata: ' + err.message); } finally { btn.innerText = oldText; btn.disabled = false; }
     };
 
-    // --- BAŞLATMA (INIT) ---
     document.addEventListener('DOMContentLoaded', async () => {
         initSupabase();
         
@@ -1259,7 +1319,6 @@
             await window.loadSiteSettings();
             await window.loadAllData();
             
-            // SAYFA YENİLENDİĞİNDE OTURUMU KONTROL ET
             const { data: { session } } = await _supabase.auth.getSession();
             if (session) {
                 isAdmin = true;
@@ -1277,6 +1336,7 @@
         window.renderCategories();
         window.applyLocalFilter();
         window.updateCartUI();
+        window.openProductFromUrl();
         window.hideLoadingScreen();
     });
 
