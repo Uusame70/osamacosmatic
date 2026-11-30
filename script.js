@@ -39,6 +39,8 @@
         localStorage.setItem('mayar_device_id', deviceId);
     }
 
+    // --- ÇEKİRDEK FONKSİYONLAR (EKSİK OLANLAR EKLENDİ) ---
+
     window.showToast = function(message) {
         let toast = document.getElementById('globalToast');
         if (!toast) {
@@ -49,7 +51,121 @@
         clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('show'), 2200);
     };
 
-    // ============ YENİ: PANO KOPYALAMA + URL AÇMA ============
+    window.hideLoadingScreen = function() {
+        const loading = document.getElementById('loadingScreen');
+        if (loading) {
+            loading.style.opacity = '0';
+            setTimeout(() => { loading.style.display = 'none'; }, 300);
+        }
+    };
+
+    window.openModal = function(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.classList.add('open');
+            modalHistoryStack.push(id);
+            document.body.style.overflow = 'hidden';
+        }
+    };
+
+    window.closeModal = function(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+            modalHistoryStack = modalHistoryStack.filter(m => m !== id);
+        }
+    };
+
+    window.closeModalAndPopHistory = function(id) {
+        window.closeModal(id);
+        if (modalHistoryStack.length > 0) {
+            modalHistoryStack.pop();
+        }
+        if (modalHistoryStack.length === 0) {
+            document.body.style.overflow = '';
+        }
+    };
+
+    window.closeModalOnBackdrop = function(event, id) {
+        if (event.target.id === id) {
+            window.closeModalAndPopHistory(id);
+        }
+    };
+
+    window.handleSearch = function(val) {
+        searchQuery = val;
+        window.applyLocalFilter();
+    };
+
+    window.openWhatsAppChat = function() {
+        const num = siteSettings.whatsapp_number.replace(/[^0-9]/g, '');
+        window.open('https://wa.me/' + num, '_blank');
+    };
+
+    window.startSliderAutoplay = function() {
+        if (sliderAutoplayTimer) clearInterval(sliderAutoplayTimer);
+        sliderAutoplayTimer = setInterval(() => {
+            if ((siteSettings.slider_images || []).length > 1) window.sliderNext();
+        }, 4000);
+    };
+
+    window.stopSliderAutoplay = function() {
+        if (sliderAutoplayTimer) clearInterval(sliderAutoplayTimer);
+    };
+
+    window.sliderNext = function() {
+        const total = (siteSettings.slider_images || []).length;
+        if (total === 0) return;
+        currentSlide = (currentSlide + 1) % total;
+        window.updateSlider();
+    };
+
+    window.sliderPrev = function() {
+        const total = (siteSettings.slider_images || []).length;
+        if (total === 0) return;
+        currentSlide = (currentSlide - 1 + total) % total;
+        window.updateSlider();
+    };
+
+    window.goToSlide = function(index) {
+        currentSlide = index;
+        window.updateSlider();
+    };
+
+    window.updateSlider = function() {
+        const track = document.getElementById('sliderTrack');
+        const dots = document.getElementById('sliderDots');
+        if (!track || !dots) return;
+        
+        // RTL (Sağdan Sola) için translateX değerini pozitif yapıyoruz
+        const isRTL = document.documentElement.dir === 'rtl';
+        track.style.transform = `translateX(${currentSlide * (isRTL ? 100 : -100)}%)`;
+
+        const dotElements = dots.querySelectorAll('.slider-dot');
+        dotElements.forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentSlide);
+        });
+    };
+
+    window.openGroupForm = function(id = null) {
+        // İleride grup ekleme modali eklenirse burayı doldurabilirsin
+        console.log("openGroupForm çağrıldı, id:", id);
+    };
+
+    window.deleteGroup = async function(id) {
+        if(!confirm("Bu grubu silmek istediğinize emin misiniz?")) return;
+        try {
+            await _supabase.from('categories').delete().eq('id', id);
+            await window.loadAllData();
+            window.renderCategories();
+            window.applyLocalFilter();
+            window.switchAdminTab('groups');
+            window.showToast('تم حذف المجموعة');
+        } catch(err) { alert('Hata: ' + err.message); }
+    };
+
+    // --- URL KOPYALAMA VE AÇMA YARDIMCILARI ---
     window.copyTextToClipboard = function(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text)
@@ -89,7 +205,6 @@
             if (tryOpen() || attempts > 20) clearInterval(interval);
         }, 300);
     };
-    // ========================================================
 
     function normalizeArabic(str) {
         if (!str) return '';
@@ -378,6 +493,7 @@
         const url = window.location.origin + '/?product=' + id;
         window.copyTextToClipboard(url);
     };
+
     window.sendProductMessage = function(id) { let item = currentProducts.find(x => String(x.id) === String(id)) || currentPerfumes.find(x => String(x.id) === String(id)); if (!item) return; let name = item.name_ar || item.name; let url = window.location.origin + '/?product=' + id; let msg = `مرحباً، أريد الاستفسار عن هذا المنتج:\n*${name}*\nالرابط: ${url}`; window.open('https://wa.me/' + siteSettings.whatsapp_number.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(msg), '_blank'); };
 
     window.togglePerfumeActive = async function(id) { if (!confirm('تغيير حالة ظهور العطر؟')) return; const perfume = currentPerfumes.find(p => String(p.id) === String(id)); if (!perfume) return; const newState = perfume.active !== false ? false : true; try { const { error } = await _supabase.from('perfumes').update({ active: newState }).eq('id', id); if (error) throw error; perfume.active = newState; window.applyLocalFilter(); if (document.getElementById('adminModal').classList.contains('open')) window.switchAdminTab('perfumes'); window.showToast('تم تحديث حالة العطر'); } catch (err) { alert('Hata: ' + err.message); } };
@@ -583,7 +699,7 @@
             const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
             const dayOfWeek = now.getDay(); const diffToMonday = (dayOfWeek === 0 ? 7 : dayOfWeek) - 1;
             const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday).getTime();
-            const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
             let totalVisits = 0, totalProductViews = 0, productViews = {};
             let dailyDevices = new Set(), weeklyDevices = new Set(), monthlyDevices = new Set(), totalUniqueDevices = new Set();
             let deviceStats = { Mobile: 0, Desktop: 0, Tablet: 0 };
