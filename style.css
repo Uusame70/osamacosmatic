@@ -116,21 +116,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .btn-info { background: linear-gradient(135deg, #3498db, #2980b9); color: #fff; }
 
 /* ============================================ */
-/* MODAL - TAM ORTALAMA VE RTL DÜZELTME */
+/* MODAL - TAM ORTALAMA VE RTL DÜZELTME (NÜKLEER ÇÖZÜM) */
 /* ============================================ */
 .modal { 
     display: none; 
     position: fixed; 
-    inset: 0; /* top/left/right/bottom: 0 */
-    background: rgba(26,41,66,0.8); 
+    top: 0; left: 0; width: 100vw; height: 100vh; 
+    background: rgba(26,41,66,0.85); 
     backdrop-filter: blur(5px); 
     z-index: 9999; 
     padding: 15px; 
     
+    /* Yönü zorla LTR yapıyoruz ki CSS şaşırmasın */
+    direction: ltr !important; 
+    
     /* Flex ile tam ortalama */
     justify-content: center !important; 
     align-items: center !important; 
-    flex-direction: row !important;
 }
 
 .modal.open { 
@@ -150,13 +152,32 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     border-top: 4px solid var(--gold); 
     animation: slideUp 0.3s ease; 
     
-    /* RTL'de sağa kaymayı engelleyen kesin çözüm */
+    /* İçeriği tekrar RTL yapıyoruz (Arapça yazılar için) */
+    direction: rtl !important;
+    
+    /* Konumlandırmayı sıfırla ve ortala */
     margin: 0 auto !important; 
     position: relative !important;
-    right: auto !important;
-    left: auto !important;
-    transform: none !important;
 }
+
+/* İçindeki metinlerin RTL olması için (HTML'den bağımsız) */
+.modal-content * {
+    direction: rtl;
+}
+
+/* Mobilde de tam ortada açılsın, alta yapışmasın */
+@media (max-width: 768px) {
+    .modal { 
+        align-items: center !important; 
+        padding: 20px;
+    }
+    .modal-content { 
+        border-radius: var(--radius-lg) !important; 
+        max-height: 85vh;
+        width: 95% !important;
+    }
+}
+/* ============================================ */
 
 .modal-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
 .modal-content h2 { font-size: 1.4rem; font-weight: 900; color: var(--navy); }
@@ -209,10 +230,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .empty-state { text-align: center; padding: 50px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-light); }
 .empty-state svg { color: var(--gold); opacity: 0.3; margin-bottom: 14px; }
 
-/* ============================================ */
-/* MOBİL UYUM (MODALLAR ALTTA) */
-/* ============================================ */
-@media (max-width: 768px) {
+@media (max-width: 600px) {
     body { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
     .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .product-card { border-radius: 12px; }
@@ -222,6 +240,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     .admin-actions button { font-size: 0.8rem; padding: 8px 0; border-radius: 6px; }
     .perfume-row { padding: 14px; border-radius: 12px; }
     .perfume-row .info .name { font-size: 1rem; }
+    .hero { padding: 30px 15px 40px; }
     .hero-title { font-size: 1.5rem; }
     .hero-logo { width: 70px; height: 70px; top: 15px; right: 15px; }
     #mainCartBar { padding: 12px 15px; gap: 10px; }
@@ -229,20 +248,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     #mainCartBar .total-price { font-size: 1.2rem; }
     #whatsappFloat { bottom: calc(75px + env(safe-area-inset-bottom)); right: 15px; width: 50px; height: 50px; }
     #scrollTopBtn { bottom: calc(135px + env(safe-area-inset-bottom)); right: 15px; width: 42px; height: 42px; }
-    
-    /* Mobilde modal alttan açılır */
-    .modal { 
-        align-items: flex-end !important; 
-        padding: 0;
-    }
-    .modal-content { 
-        border-radius: 20px 20px 0 0 !important; 
-        padding: 20px 15px; 
-        padding-bottom: calc(20px + env(safe-area-inset-bottom)); 
-        max-height: 85vh;
-        max-width: 100%;
-    }
-    
     .options-grid { grid-template-columns: repeat(2, 1fr); }
     .section-title { font-size: 1.05rem; margin-top: 15px; margin-bottom: 8px; }
     .admin-item { padding: 10px; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -284,9 +289,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     .cat-btn:hover { transform: none !important; }
 }
 
-/* ============================================ */
-/* HERO SLIDER (KIRPILMAYAN GÖRÜNÜM) */
-/* ============================================ */
+/* HERO SLIDER */
 .hero {
     position: relative;
     width: 100%;
@@ -307,15 +310,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .slider { width: 100%; height: 100%; aspect-ratio: auto; background: transparent; }
 .slider-track { height: 100%; }
 .slider-slide { height: 100%; width: 100%; display: flex; justify-content: center; align-items: center; }
-
-/* Görseli Kırpmayan Kod */
-.slider-slide img { 
-    width: 100%; 
-    height: 100%; 
-    object-fit: contain; 
-    object-position: center; 
-    background: transparent;
-}
+.slider-slide img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent; }
 
 @media (max-width: 768px) {
     .hero {
@@ -325,7 +320,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     }
 }
 
-/* ============ ÜRÜN URL LİNKİ ============ */
+/* ÜRÜN URL LİNKİ */
 .product-link {
     display: flex;
     align-items: center;
@@ -363,49 +358,3 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 @media (max-width: 600px) {
     .product-link { font-size: 0.6rem; padding: 3px 5px; }
 }
-
-
-/* ============================================ */
-/* KESİN VE MUTLAK ÇÖZÜM: MODALI EKRANA ÇİVİLE */
-/* ============================================ */
-.modal.open {
-    display: flex !important;
-    justify-content: center !important; /* Yatay ortalama */
-    align-items: center !important;     /* Dikey ortalama */
-    flex-direction: row !important;
-}
-
-.modal-content {
-    /* Tarayıcının RTL'de sağa kaydırma huyunu sıfırlıyoruz */
-    margin: 0 auto !important; 
-    position: relative !important;
-    
-    /* Eğer tarayıcı inat ederse diye kesin merkez noktası */
-    right: 50% !important;
-    left: auto !important;
-    transform: translateX(50%) !important;
-    
-    width: 90% !important;
-    max-width: 500px !important;
-}
-
-/* Mobilde alta yaslamak yerine yine tam ortada tutalım ki kayma bitsin */
-@media (max-width: 768px) {
-    .modal.open {
-        align-items: center !important; /* Altta değil, tam ortada açılsın */
-        padding: 20px !important;
-    }
-    
-    .modal-content {
-        border-radius: var(--radius-lg) !important; /* Her tarafı yuvarlak olsun */
-        max-height: 85vh;
-        
-        /* Mobilde de tam merkez */
-        right: 50% !important;
-        transform: translateX(50%) !important;
-        margin: 0 auto !important;
-    }
-}
-
-
-
